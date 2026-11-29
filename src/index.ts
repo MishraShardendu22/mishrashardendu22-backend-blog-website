@@ -20,6 +20,12 @@ const DEFAULT_ORIGINS = [
 	"http://localhost:3000",
 	"https://admin.mishrashardendu22.is-a.dev",
 	"https://mishrashardendu22.is-a.dev",
+	// The sites moved to mishrashardendu22.dev on 2026-11-29; the is-a.dev
+	// origins stay until those names are retired.
+	"https://blog.mishrashardendu22.dev",
+	"https://admin.mishrashardendu22.dev",
+	"https://mishrashardendu22.dev",
+	"https://www.mishrashardendu22.dev",
 ];
 
 // Parse and clean CORS origins
