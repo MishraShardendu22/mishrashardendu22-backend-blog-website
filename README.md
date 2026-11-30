@@ -51,7 +51,7 @@ OWNER_EMAIL="mishrashardendu22@gmail.com"
 # Include all domains that will access your API
 # For production: Add your deployed frontend URLs
 # Example: https://blog.example.com,https://admin.example.com
-FRONTEND_URL="http://localhost:5173,http://localhost:3000,https://admin.mishrashardendu22.is-a.dev,https://mishrashardendu22.is-a.dev"
+FRONTEND_URL="http://localhost:5173,http://localhost:3000,https://admin.mishrashardendu22.is-a.dev,https://mishrashardendu22.is-a.dev,https://admin.mishrashardendu22.dev,https://mishrashardendu22.dev"
 
 # Server Port
 PORT=3000
