@@ -114,7 +114,7 @@ export const EmailTemplate = ({ to_name, otp }: EmailTemplateProps): string => {
         <tr>
           <td style="padding:20px 32px 32px 32px;font-family:${FONT_TEXT};font-size:12px;line-height:1.6;color:${PALETTE.textMuted};">
             Sent by Engineering Notes, part of the Shardendu Mishra product ecosystem.<br>
-            <a href="https://blogs.mishrashardendu22.is-a.dev" style="color:${PALETTE.accentSoft};text-decoration:none;">blogs.mishrashardendu22.is-a.dev</a>
+            <a href="https://blog.mishrashardendu22.dev" style="color:${PALETTE.accentSoft};text-decoration:none;">blog.mishrashardendu22.dev</a>
           </td>
         </tr>
 
@@ -174,6 +174,6 @@ export function otpPlainText({ to_name, otp }: EmailTemplateProps): string {
 		"If you did not request it, no action is needed.",
 		"",
 		"Engineering Notes",
-		"https://blogs.mishrashardendu22.is-a.dev",
+		"https://blog.mishrashardendu22.dev",
 	].join("\n");
 }
