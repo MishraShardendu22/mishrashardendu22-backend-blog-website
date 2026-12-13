@@ -1,3 +1,4 @@
+import { createHash, timingSafeEqual } from "node:crypto";
 import { eq } from "drizzle-orm";
 import type { NextFunction, Request, Response } from "express";
 import jwt, { type JwtPayload } from "jsonwebtoken";
@@ -90,6 +91,35 @@ function getOwnerFromPortfolioToken(req: Request): AuthenticatedUser | null {
 	}
 }
 
+// Owner publish key: a long-lived secret for scripts (the owner's publishing
+// tool) that can't do the interactive login. Only its SHA-256 lives on the
+// server (PUBLISH_KEY_SHA256, 64 hex chars); keys look like "bpk_<random>".
+const PUBLISH_KEY_PREFIX = "bpk_";
+
+async function getOwnerFromPublishKey(
+	req: Request,
+): Promise<AuthenticatedUser | null> {
+	const expectedHex = (process.env.PUBLISH_KEY_SHA256 || "")
+		.trim()
+		.toLowerCase();
+	if (!/^[0-9a-f]{64}$/.test(expectedHex) || !OWNER_EMAIL) return null;
+
+	const token = getTokenFromHeader(req);
+	if (!token?.startsWith(PUBLISH_KEY_PREFIX)) return null;
+
+	const actual = createHash("sha256").update(token).digest();
+	if (!timingSafeEqual(actual, Buffer.from(expectedHex, "hex"))) return null;
+
+	const [owner] = await db
+		.select({ id: users.id, email: users.email, name: users.name })
+		.from(users)
+		.where(eq(users.email, OWNER_EMAIL))
+		.limit(1);
+	if (!owner) return null;
+
+	return { id: owner.id, email: owner.email, name: owner.name, isOwner: true };
+}
+
 export async function requireAuth(
 	req: Request,
 	res: Response,
@@ -131,6 +161,13 @@ export async function requireOwner(
 		const portfolioOwner = getOwnerFromPortfolioToken(req);
 		if (portfolioOwner) {
 			req.user = portfolioOwner;
+			next();
+			return;
+		}
+
+		const publishOwner = await getOwnerFromPublishKey(req);
+		if (publishOwner) {
+			req.user = publishOwner;
 			next();
 			return;
 		}

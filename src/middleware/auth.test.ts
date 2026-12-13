@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import type { NextFunction, Request, Response } from "express";
 import jwt from "jsonwebtoken";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -288,6 +289,85 @@ describe("Auth Middleware", () => {
 
 			expect(mockRequest.user).toBeUndefined();
 			expect(nextFunction).toHaveBeenCalled();
+		});
+	});
+
+	describe("requireOwner with publish key", () => {
+		const key = `bpk_${"0".repeat(16)}`;
+		const keyHash = createHash("sha256").update(key).digest("hex");
+		const owner = { id: 7, email: "owner@example.com", name: "Owner" };
+
+		function mockDbUser(rows: unknown[]) {
+			const mockLimit = vi.fn().mockResolvedValue(rows);
+			const mockWhere = vi.fn().mockReturnValue({ limit: mockLimit });
+			const mockFrom = vi.fn().mockReturnValue({ where: mockWhere });
+			(db.select as any).mockReturnValue({ from: mockFrom });
+		}
+
+		beforeEach(() => {
+			process.env.PUBLISH_KEY_SHA256 = keyHash;
+			(verifyToken as any).mockReturnValue(null);
+			(jwt.verify as any).mockImplementation(() => {
+				throw new Error("not a portfolio token");
+			});
+		});
+
+		it("accepts the matching key as the owner's DB user", async () => {
+			mockRequest.headers = { authorization: `Bearer ${key}` };
+			mockDbUser([owner]);
+			await requireOwner(
+				mockRequest as Request,
+				mockResponse as Response,
+				nextFunction,
+			);
+			expect(nextFunction).toHaveBeenCalled();
+			expect(mockRequest.user).toEqual({ ...owner, isOwner: true });
+		});
+
+		it("rejects a wrong key", async () => {
+			mockRequest.headers = { authorization: `Bearer bpk_${"1".repeat(16)}` };
+			mockDbUser([owner]);
+			await requireOwner(
+				mockRequest as Request,
+				mockResponse as Response,
+				nextFunction,
+			);
+			expect(mockResponse.status).toHaveBeenCalledWith(401);
+			expect(nextFunction).not.toHaveBeenCalled();
+		});
+
+		it("is off when PUBLISH_KEY_SHA256 is unset", async () => {
+			delete process.env.PUBLISH_KEY_SHA256;
+			mockRequest.headers = { authorization: `Bearer ${key}` };
+			mockDbUser([owner]);
+			await requireOwner(
+				mockRequest as Request,
+				mockResponse as Response,
+				nextFunction,
+			);
+			expect(mockResponse.status).toHaveBeenCalledWith(401);
+		});
+
+		it("rejects when the owner has no DB user", async () => {
+			mockRequest.headers = { authorization: `Bearer ${key}` };
+			mockDbUser([]);
+			await requireOwner(
+				mockRequest as Request,
+				mockResponse as Response,
+				nextFunction,
+			);
+			expect(mockResponse.status).toHaveBeenCalledWith(401);
+		});
+
+		it("does not grant requireAuth (owner routes only)", async () => {
+			mockRequest.headers = { authorization: `Bearer ${key}` };
+			mockDbUser([owner]);
+			await requireAuth(
+				mockRequest as Request,
+				mockResponse as Response,
+				nextFunction,
+			);
+			expect(mockResponse.status).toHaveBeenCalledWith(401);
 		});
 	});
 });
