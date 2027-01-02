@@ -35,7 +35,7 @@ const FRONTEND_URLS = (process.env.FRONTEND_URL || '*')
 Make sure your `.env` file includes all frontend URLs:
 
 ```env
-FRONTEND_URL="http://localhost:5173,http://localhost:3000,https://admin.mishrashardendu22.is-a.dev,https://mishrashardendu22.is-a.dev,https://admin.mishrashardendu22.dev,https://mishrashardendu22.dev"
+FRONTEND_URL="http://localhost:5173,http://localhost:3000,https://admin.mishrashardendu22.dev,https://mishrashardendu22.dev"
 ```
 
 **Important Notes**:
@@ -75,7 +75,7 @@ WARN  2 deprecated subdependencies found: @esbuild-kit/core-utils@3.3.2, @esbuil
 You should now see:
 ```
 🔒 CORS Configuration:
-   Allowed origins: http://localhost:5173, http://localhost:3000, https://admin.mishrashardendu22.is-a.dev
+   Allowed origins: http://localhost:5173, http://localhost:3000, https://admin.mishrashardendu22.dev
 ```
 
 ### When CORS is Rejected:
@@ -101,7 +101,7 @@ You'll see:
 
 1. **Update Environment Variables**:
    ```
-   FRONTEND_URL=https://admin.mishrashardendu22.is-a.dev,https://mishrashardendu22.is-a.dev,https://admin.mishrashardendu22.dev,https://mishrashardendu22.dev
+   FRONTEND_URL=https://admin.mishrashardendu22.dev,https://mishrashardendu22.dev
    ```
 
 2. **Redeploy Backend**:
