@@ -18,7 +18,7 @@ services:
       - MAIL_ID=${MAIL_ID:-}
       - JWT_SECRET=${JWT_SECRET:-dev-jwt-secret-min-32-chars-long}
       - PORTFOLIO_JWT_SECRET=${PORTFOLIO_JWT_SECRET:-dev-portfolio-secret}
-      - OWNER_EMAIL=${OWNER_EMAIL:-shardendumishra22@gmail.com}
+      - OWNER_EMAIL=${OWNER_EMAIL:-mishrashardendu22@gmail.com}
       - FRONTEND_URL=${FRONTEND_URL:-http://localhost:5173,http://localhost:3000}
       - OTP_EXPIRY_MINUTES=10
 
